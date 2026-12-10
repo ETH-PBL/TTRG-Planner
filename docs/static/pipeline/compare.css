@@ -1,0 +1,100 @@
+/* Tomogram comparison: builds on viewer.css */
+
+.compare .hud {
+  inset: 0;
+}
+
+.method-label {
+  position: absolute;
+  top: 12px;
+  padding: 0.35rem 0.8rem;
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.method-label.left { left: 12px; }
+.method-label.right { right: 12px; color: var(--accent); }
+
+.compare .hud-bottom {
+  inset: auto 12px 10px 12px;
+}
+.cost-legend {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Draggable divider between the two renders (position set from JS via --split) */
+.hud-divider {
+  --split: 50%;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 28px;
+  margin-left: -14px;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#viewer.ready .hud-divider { opacity: 1; }
+#viewer.no-webgl .hud-divider { display: none; }
+.hud-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+.divider-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.divider-knob svg { width: 1.3rem; height: 1.3rem; }
+.hud-divider:focus-visible .divider-knob {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .compare .hint { display: block; font-size: 0.68rem; text-align: center; }
+  .cost-legend .legend-title { display: none; }
+}
+
+/* No WebGL: keep showing the poster image */
+#viewer.compare.no-webgl #poster { opacity: 1; }
+
+/* Building switch, top centre */
+.map-switch-wrap {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem;
+  font-size: 0.8rem;
+}
+#viewer.capture .map-switch-wrap { display: none; }
+#viewer.loading #status { opacity: 1; }
+@media (max-width: 640px) {
+  .map-switch-wrap { top: 52px; }
+}
+/* Labels and switch sit above the divider line */
+.compare .hud { z-index: 2; }
+.hud-divider { z-index: 1; }

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTRG-Planner pipeline: interactive 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer.css">
+  <link rel="icon" href="data:,">
+
+  <!-- three.js r170, vendored so the page works without a CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <div id="viewer" tabindex="0" aria-label="Interactive 3D animation of the TTRG planning pipeline">
+    <img id="poster" src="./poster.jpg" alt="">
+    <div id="status" role="status">Scroll into view to load the 3D scene</div>
+    <div id="fade"></div>
+
+    <div class="hud hud-top">
+      <div class="panel caption">
+        <span id="step-num">1 / 5</span>
+        <span class="sep">·</span>
+        <span id="step-label"></span>
+      </div>
+      <div class="panel legend" id="legend">
+        <div class="legend-row" id="legend-layers">
+          <span class="legend-title">Tomogram layers</span>
+          <span class="swatches" id="layer-swatches"></span>
+        </div>
+        <div class="legend-row" id="legend-cost" hidden>
+          <span class="legend-title">Traversability</span>
+          <span class="cost-bar"></span>
+          <span class="cost-ends"><span>free</span><span>impassable</span></span>
+        </div>
+        <div class="legend-row legend-items">
+          <span><i class="dot start"></i>Start</span>
+          <span><i class="dot goal"></i>Goal</span>
+          <span id="legend-edge-plain"><i class="line edge"></i>Graph edge</span>
+          <span id="legend-edge-risk" hidden><span class="risk-bar"></span>Edge risk (low → high)</span>
+          <span><i class="line path"></i>Path</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud hud-right">
+      <div class="panel toggles">
+        <div class="segmented" role="group" aria-label="Tomogram coloring">
+          <button type="button" data-color="layer" class="active">Layers</button>
+          <button type="button" data-color="cost">Traversability</button>
+        </div>
+        <label class="check"><input type="checkbox" id="keep-scan"> Keep scan visible</label>
+      </div>
+    </div>
+
+    <div class="hud hud-bottom">
+      <div class="chips" id="chips"></div>
+      <div class="panel transport">
+        <button type="button" id="play" aria-label="Pause">
+          <svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </button>
+        <input type="range" id="scrub" min="0" max="27" step="0.01" value="0" aria-label="Animation time">
+      </div>
+      <div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+    </div>
+  </div>
+</body>
+</html>

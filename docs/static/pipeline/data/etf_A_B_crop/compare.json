@@ -1,0 +1,52 @@
+{
+  "map": "etf_A_B_crop",
+  "resolution": 0.1,
+  "slice_h0": -0.5,
+  "slice_dh": 0.5,
+  "n_layers": 2,
+  "columns": [
+    "x",
+    "y",
+    "z",
+    "layer",
+    "cost"
+  ],
+  "cost_range": [
+    0,
+    1
+  ],
+  "cost_normalisation": "inflated traversability cost / trav.cost_barrier (50), clipped to [0, 1]; 1 = impassable",
+  "traversable_threshold": 1.0,
+  "ttrg": {
+    "file": "tomogram_ttrg.bin",
+    "cells": 7131,
+    "min_points": 25,
+    "lambda": 0.1,
+    "lambda_is": "map.histogram_ratio",
+    "n_layers": 2
+  },
+  "pct": {
+    "file": "tomogram_pct.bin",
+    "cells": 16162,
+    "min_points": -1,
+    "n_layers": 4
+  },
+  "stats": {
+    "ttrg": {
+      "traversable_share": 0.398,
+      "cells_per_layer": [
+        4264,
+        2867
+      ]
+    },
+    "pct": {
+      "traversable_share": 0.0618,
+      "cells_per_layer": [
+        5468,
+        3487,
+        4952,
+        2255
+      ]
+    }
+  }
+}

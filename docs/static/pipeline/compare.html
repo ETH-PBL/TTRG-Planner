@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCT vs. TTRG tomogram: interactive 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer.css">
+  <link rel="stylesheet" href="./compare.css">
+  <link rel="icon" href="data:,">
+
+  <!-- three.js r170, vendored so the page works without a CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="./compare.js"></script>
+</head>
+<body>
+  <div id="viewer" class="compare" aria-label="Interactive 3D comparison of the PCT and TTRG tomograms">
+    <img id="poster" src="./compare_poster.jpg" alt="">
+    <div id="status" role="status">Scroll into view to load the 3D scene</div>
+
+    <div class="hud">
+      <span class="method-label left panel">PCT</span>
+      <span class="method-label right panel">TTRG (ours)</span>
+      <div class="panel map-switch-wrap">
+        <div class="segmented" id="map-switch" role="group" aria-label="Choose the building"></div>
+      </div>
+    </div>
+
+    <div id="divider" class="hud-divider" role="slider" tabindex="0" aria-label="Divider between the PCT and TTRG tomograms"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span class="divider-knob">
+        <svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </div>
+
+    <div class="hud hud-bottom">
+      <div class="panel legend cost-legend">
+        <span class="legend-title">Traversability cost</span>
+        <span class="cost-bar"></span>
+        <span class="cost-ends"><span>free</span><span>impassable</span></span>
+      </div>
+      <div class="hint">Drag the divider to compare · drag elsewhere to rotate · scroll or pinch to zoom</div>
+    </div>
+  </div>
+</body>
+</html>

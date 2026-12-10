@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTRG-Planner: A Robust Multi-Story Global Path Planner</title>
+  <meta name="description" content="TTRG-Planner combines point cloud tomography with traversal-risk graphs to plan robust global paths across multiple floors directly on noisy onboard SLAM point clouds.">
+  <meta name="keywords" content="TTRG-Planner, path planning, multi-story navigation, legged robots, quadruped, point cloud tomography, traversal risk graph, SLAM">
+
+  <!-- Social preview -->
+  <meta property="og:title" content="TTRG-Planner: A Robust Multi-Story Global Path Planner">
+  <meta property="og:description" content="Global path planning across multiple floors directly on noisy onboard SLAM point clouds.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://eth-pbl.github.io/ttrg-planner/">
+  <meta property="og:image" content="https://eth-pbl.github.io/ttrg-planner/static/images/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&family=Castoro&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <span class="ttrg-name">TTRG-Planner</span>
+          </h1>
+          <h2 class="subtitle is-3 publication-subtitle">
+            Tomographic Traversal-Risk Graph Planner:<br>
+            A Robust Multi-Story Global Path Planner
+          </h2>
+
+          <!-- TODO: replace with the real author list, links and affiliation markers -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="#">Author One</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="#">Author Two</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="#">Author Three</a><sup>1</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Center for Project-Based Learning, ETH Zürich</span>
+          </div>
+
+          <div class="publication-venue">
+            IEEE Robotics and Automation Letters (RA-L), 2026
+          </div>
+
+          <div class="publication-links">
+            <!-- TODO: point at the final PDF (e.g. IEEE Xplore or a PDF in this repo) -->
+            <span class="link-block">
+              <a href="#" class="external-link button is-normal is-rounded is-dark is-disabled" title="Coming soon">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Paper</span>
+              </a>
+            </span>
+            <!-- TODO: add the arXiv ID -->
+            <span class="link-block">
+              <a href="#" class="external-link button is-normal is-rounded is-dark is-disabled" title="Coming soon">
+                <span class="icon"><i class="ai ai-arxiv"></i></span>
+                <span>arXiv</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#video" class="button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fab fa-youtube"></i></span>
+                <span>Video</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/ETH-PBL/ttrg-planner" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TEASER ============================== -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="teaser" autoplay muted loop playsinline preload="auto" poster="./static/images/teaser_poster.jpg">
+        <source src="./static/videos/teaser_stairs.mp4" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        <span class="ttrg-name">TTRG-Planner</span> plans paths across multiple floors directly on
+        noisy point clouds from the robot's <em>onboard</em> SLAM, with no manual map cleanup.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== HIGHLIGHTS ============================== -->
+<section class="section highlights-section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered highlights">
+      <div class="column">
+        <p class="highlight-number">&ge;&thinsp;97%</p>
+        <p class="highlight-label">success on noise-free maps,<br>matching the best baseline</p>
+      </div>
+      <div class="column">
+        <p class="highlight-number">&gt;&thinsp;70%</p>
+        <p class="highlight-label">success on noisy multi-story maps<br>where PCT drops to 0%</p>
+      </div>
+      <div class="column">
+        <p class="highlight-number">3 floors</p>
+        <p class="highlight-label">planned and executed on real<br>onboard SLAM point clouds</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ABSTRACT ============================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Effective global planning using only onboard sensors is essential for autonomous robots
+            operating in large-scale, multi-story environments, particularly in areas too hazardous for
+            humans. However, existing multi-story planners remain limited in their ability to operate
+            directly on raw onboard Simultaneous Localization and Mapping (SLAM) point clouds without
+            manual cleanup, a requirement for autonomous operation in these settings.
+          </p>
+          <p>
+            To address this, we propose the TTRG-planner, which combines point cloud tomography with a
+            robust sampling-based framework. By automatically slicing point clouds into elevation layers
+            and connecting them via a traversal risk graph, our approach enables direct global planning
+            across multiple floors.
+          </p>
+          <p>
+            We validate the TTRG-planner against SotA baselines in simulation in both rough terrain and
+            multi-level environments. In noise-free settings, the proposed method is able to match the
+            best baseline at success rates &ge;&nbsp;97%, and critically, TTRG maintains success rates of
+            &gt;&nbsp;70% in noisy point clouds where existing methods fail completely. Finally,
+            real-world evaluations demonstrate multi-floor planning and execution on point clouds built
+            by an onboard SLAM system, using exclusively onboard sensing, such as LiDARs, depth cameras,
+            and IMUs.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== VIDEO ============================== -->
+    <div class="columns is-centered has-text-centered" id="video">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Video</h2>
+        <!--
+          TODO: re-add the video from YouTube. static/videos/ttrg_video.mp4 is gitignored (too large for
+          git history), so on the published site this player has no video. Upload it to YouTube and
+          replace the <video> below with this embed (VIDEO_ID = the YouTube ID). Then delete the local
+          mp4 and the entry in .gitignore:
+          <div class="publication-video">
+            <iframe src="https://www.youtube.com/embed/VIDEO_ID?rel=0" frameborder="0"
+                    allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          </div>
+        -->
+        <video class="paper-video" controls preload="metadata" poster="./static/images/video_poster.jpg">
+          <source src="./static/videos/ttrg_video.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== METHOD ============================== -->
+<section class="section section-alt" id="method">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Method</h2>
+
+        <div class="content has-text-justified">
+          <p>
+            2.5D elevation maps are well suited for estimating traversability for legged robots, but
+            cannot represent overhangs or multiple floors. Point cloud <em>tomograms</em> bridge this
+            gap by slicing a point cloud into a stack of elevation maps. However, existing
+            tomogram-based planners are fragile on real point clouds: a single noisy point can make a
+            whole region untraversable. TTRG-Planner keeps the multi-level structure of tomograms and
+            moves traversability estimation onto a sparse, sampling-based <em>traversal-risk graph</em>
+            that is robust to noise.
+          </p>
+        </div>
+
+        <figure class="figure">
+          <img src="./static/images/pipeline.png" alt="TTRG planning pipeline" class="figure-narrow">
+          <figcaption>
+            The TTRG pipeline: a raw point cloud is sliced into a tomogram, a traversal-risk graph is
+            built across its layers, and A* finds the path. The tomogram and graph persist, so
+            replanning to new goals is fast.
+          </figcaption>
+        </figure>
+
+        <div class="columns method-steps">
+          <div class="column">
+            <div class="method-card">
+              <p class="method-step">1</p>
+              <h3 class="title is-5">Robust tomogram</h3>
+              <p>
+                The point cloud is sliced into elevation layers. Instead of taking the topmost point in
+                each cell, a <strong>histogram-binning</strong> ground-height estimator picks the highest
+                bin that is dense enough, which rejects outliers.
+              </p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="method-card">
+              <p class="method-step">2</p>
+              <h3 class="title is-5">Multi-layer traversal-risk graph</h3>
+              <p>
+                Nodes are sampled across adjacent layers to connect floors. Edges are checked for step
+                height and a <strong>maximum slope</strong>. They are weighted by terrain risk plus a new
+                <strong>obstacle clearance cost</strong> that keeps paths away from walls and edges.
+              </p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="method-card">
+              <p class="method-step">3</p>
+              <h3 class="title is-5">Risk-aware A*</h3>
+              <p>
+                A* searches the graph with a cost that trades off traversal risk against path length,
+                guided by a 3D Euclidean heuristic. The resulting waypoints are tracked by the robot's
+                local controller.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 3D pipeline (self-contained viewer in static/pipeline/) -->
+        <div class="pipeline-3d" id="pipeline-3d">
+          <h3 class="title is-4 has-text-centered">The pipeline on a real scan</h3>
+          <p class="pipeline-intro">
+            The full pipeline on a point cloud the robot recorded itself in the stairwell of building 2.
+            The scan is sliced into a tomogram, the traversal-risk graph grows from the start up the
+            stairs, and A* finds the path to the goal two floors up.
+          </p>
+          <div class="pipeline-embed">
+            <iframe src="./static/pipeline/index.html" title="Interactive 3D animation of the TTRG pipeline"
+                    loading="lazy" allow="fullscreen"></iframe>
+          </div>
+          <p class="pipeline-hint">
+            Drag to rotate, scroll or pinch to zoom. Use the step buttons to jump between stages.
+          </p>
+        </div>
+
+        <div class="columns is-vcentered method-media">
+          <div class="column is-half">
+            <figure class="figure">
+              <img src="./static/images/histogram_binning.png" alt="Outlier filtering via histogram binning">
+              <figcaption>
+                <strong>Histogram binning.</strong> Points in a cell are grouped into vertical bins. The
+                floor is the top of the highest bin with <i>n<sub>i</sub>&nbsp;&ge;&nbsp;&lambda;&middot;n<sub>max</sub></i>
+                (red circle). Taking the topmost point instead is thrown off by a single outlier (red
+                diamond).
+              </figcaption>
+            </figure>
+          </div>
+          <div class="column is-half">
+            <figure class="figure">
+              <video autoplay muted loop playsinline preload="auto">
+                <source src="./static/videos/graph_planning.mp4" type="video/mp4">
+              </video>
+              <figcaption>
+                <strong>Traversal-risk graph.</strong> Nodes (green) are connected by edges whose color
+                shows traversal risk (white to red). The planned path (green line) climbs a staircase
+                between two tomogram layers.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS: SIMULATION ============================== -->
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Simulation Benchmark</h2>
+    <div class="content has-text-justified">
+      <p>
+        We compare TTRG against three state-of-the-art planners: ART*, TRG and PCT. The comparison uses
+        two simulated maps, each run 100 times with a Unitree Go1 tracking every planner's path with the
+        same controller. The <em>rough terrain</em> map (50&times;50&nbsp;m) tests roughness estimation and
+        obstacle avoidance. The <em>multi-story</em> map has three floors linked by stairs and ramps, one
+        of which is too steep for the robot and must be rejected.
+      </p>
+    </div>
+
+    <div class="tabs is-centered is-toggle is-small result-tabs" data-tab-group="sim">
+      <ul>
+        <li class="is-active" data-tab="rough"><a>Rough Terrain</a></li>
+        <li data-tab="multistory"><a>Multi-Story</a></li>
+      </ul>
+    </div>
+    <div class="tab-panels" data-tab-group="sim">
+      <figure class="figure tab-panel is-active" data-tab="rough">
+        <img src="./static/images/rough_terrain.jpg" alt="Planner comparison on rough terrain">
+        <figcaption>
+          Paths from ART*, TRG, PCT and TTRG on the rough terrain map (25% of paths shown). The inset shows
+          failure cases of TTRG <em>without</em> the clearance cost <i>c<sub>f</sub></i>. Like TRG, it then
+          plans through the hazardous center of the map.
+        </figcaption>
+      </figure>
+      <figure class="figure tab-panel" data-tab="multistory">
+        <img src="./static/images/multi_story.jpg" alt="Planner comparison on the multi-story map">
+        <figcaption>
+          PCT and TTRG on the multi-story map (25% of paths shown). ART* and TRG rely on 2.5D elevation
+          maps and cannot plan here. Insets show failures of TTRG without the clearance cost (left) and
+          without the slope constraint <i>s<sub>max</sub></i> (right), where it tries the ramp that is too
+          steep.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="table-container">
+      <table class="table results-table is-fullwidth is-narrow">
+        <thead>
+          <tr>
+            <th rowspan="2" class="has-text-left">Method</th>
+            <th colspan="3" class="group">Rough Terrain</th>
+            <th colspan="3" class="group">Multi-Story</th>
+          </tr>
+          <tr>
+            <th>SR [%] &uarr;</th><th>PT [s] &darr;</th><th>PL [m] &darr;</th>
+            <th>SR [%] &uarr;</th><th>PT [s] &darr;</th><th>PL [m] &darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="has-text-left">ART*</td>
+            <td><u>97</u></td><td>191.4<sup>&plusmn;49.2</sup></td><td>87.7<sup>&plusmn;17.2</sup></td>
+            <td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td></tr>
+          <tr><td class="has-text-left">TRG</td>
+            <td>63</td><td>65.8<sup>&plusmn;1.6</sup></td><td><u>48.4</u><sup>&plusmn;0.4</sup></td>
+            <td class="na">n/a</td><td class="na">n/a</td><td class="na">n/a</td></tr>
+          <tr><td class="has-text-left">PCT</td>
+            <td><u>97</u></td><td><b>0.2</b><sup>&plusmn;0.1</sup></td><td><u>48.4</u><sup>&plusmn;0.0</sup></td>
+            <td><b>100</b></td><td><b>0.1</b><sup>&plusmn;0.1</sup></td><td><b>30.0</b><sup>&plusmn;0.0</sup></td></tr>
+          <tr class="divider"><td class="has-text-left">TTRG w/o <i>c<sub>f</sub></i></td>
+            <td>66</td><td>29.6<sup>&plusmn;0.5</sup></td><td><b>48.3</b><sup>&plusmn;0.3</sup></td>
+            <td>58</td><td>8.4<sup>&plusmn;1.5</sup></td><td>37.9<sup>&plusmn;2.2</sup></td></tr>
+          <tr><td class="has-text-left">TTRG w/o <i>s<sub>max</sub></i></td>
+            <td><b>99</b></td><td>29.7<sup>&plusmn;1.9</sup></td><td>55.6<sup>&plusmn;0.5</sup></td>
+            <td>31</td><td>8.4<sup>&plusmn;1.3</sup></td><td><u>34.1</u><sup>&plusmn;1.3</sup></td></tr>
+          <tr class="ours"><td class="has-text-left">TTRG (ours)</td>
+            <td><b>99</b></td><td><u>28.5</u><sup>&plusmn;0.5</sup></td><td>55.7<sup>&plusmn;0.5</sup></td>
+            <td><u>97</u></td><td><u>3.6</u><sup>&plusmn;0.6</sup></td><td><u>34.1</u><sup>&plusmn;1.1</sup></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption">
+      Success rate (SR), planning time (PT) and path length (PL), mean over 100 runs. Best in
+      <b>bold</b>, second best <u>underlined</u>, superscripts give the standard deviation.
+    </p>
+  </div>
+</section>
+
+<!-- ============================== RESULTS: NOISE ============================== -->
+<section class="section section-alt" id="noise">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Robustness to Point Cloud Noise</h2>
+    <div class="content has-text-justified">
+      <p>
+        Real point clouds built onboard a robot are noisy. We repeat the benchmark with zero-mean
+        Gaussian noise (<i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm) and random outliers
+        (<i>&rho;</i>&nbsp;=&nbsp;1%). PCT's per-cell traversability breaks down in narrow areas such as
+        staircases, where a few noisy points split the walkable area into disconnected pieces. TTRG's
+        graph stays connected and still finds a safe path.
+      </p>
+    </div>
+
+    <!-- Interactive 3D tomogram comparison (static/pipeline/compare.html) -->
+    <figure class="figure">
+      <div class="pipeline-embed">
+        <iframe src="./static/pipeline/compare.html" title="Interactive 3D comparison of the PCT and TTRG tomograms"
+                loading="lazy"></iframe>
+      </div>
+      <figcaption>
+        <strong>Drag the divider</strong> to compare the tomograms built by PCT (left) and TTRG (right) from
+        the same real point cloud, recorded with the robot's onboard SLAM. Use the switch at the top to
+        change between building 1 and building 2.
+        Cells are colored by traversability cost, from green (free) to red (impassable). Noise leaves
+        almost no traversable surface in the PCT tomogram. With histogram binning, TTRG recovers a much
+        cleaner tomogram. Even so, the per-cell traversability model still marks much of the stairs as
+        untraversable. This is why TTRG builds a more robust traversal-risk graph on top of the
+        tomogram.
+      </figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="./static/images/noisy_tomogram.jpg" alt="PCT vs TTRG on a noisy point cloud">
+      <figcaption>
+        On a point cloud with <i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm Gaussian noise, the PCT tomogram (left)
+        breaks into islands of untraversable terrain on the stairs. On the same cloud, TTRG (right)
+        plans a safe path (green).
+      </figcaption>
+    </figure>
+
+    <div class="columns is-vcentered">
+      <div class="column is-7">
+        <div class="table-container">
+          <table class="table results-table is-fullwidth is-narrow">
+            <thead>
+              <tr>
+                <th rowspan="2" class="has-text-left">Method</th>
+                <th colspan="3" class="group">Rough Terrain</th>
+                <th colspan="3" class="group">Multi-Story</th>
+              </tr>
+              <tr>
+                <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
+                <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="has-text-left">PCT</td>
+                <td>47</td><td>85</td><td>56</td><td>0</td><td>34</td><td>0</td></tr>
+              <tr class="divider"><td class="has-text-left">TTRG w/o <i>hb</i></td>
+                <td><b>99</b></td><td><u>98</u></td><td><u>96</u></td><td><u>18</u></td><td><b>84</b></td><td><u>1</u></td></tr>
+              <tr class="ours"><td class="has-text-left">TTRG (ours)</td>
+                <td><u>98</u></td><td><b>99</b></td><td><b>100</b></td><td><b>93</b></td><td><u>83</u></td><td><b>83</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">
+          Success rate [%] under sensor noise, mean over 100 seeds. <i>&rho;</i>&nbsp;=&nbsp;1% spurious
+          outlier points, <i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm Gaussian noise per point. Without histogram
+          binning (<i>hb</i>), outliers break up the steep ramp, so the slope constraint no longer rejects
+          it.
+        </p>
+      </div>
+      <div class="column is-5">
+        <figure class="figure">
+          <img src="./static/images/noise_sweep.png" alt="Success rate vs. point cloud noise">
+          <figcaption>
+            Noise sweep on the multi-story map: PCT falls to 0% at <i>&sigma;</i>&nbsp;=&nbsp;5&nbsp;cm,
+            while TTRG stays above 70%.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS: REAL WORLD ============================== -->
+<section class="section" id="real-world">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Real-World Deployment</h2>
+    <div class="content has-text-justified">
+      <p>
+        We map two buildings by teleoperating a Unitree Go1 that carries only a Livox Mid-360 LiDAR and
+        its own IMU, and build the maps with an off-the-shelf SLAM system (Cartographer). No human-collected
+        survey data or manual cleanup is used. On these maps PCT marks everything as untraversable and
+        cannot plan at all. TTRG plans paths that the robot executes across two and three floors.
+      </p>
+    </div>
+
+    <figure class="figure">
+      <img src="./static/images/building1.jpg" alt="Four real-world paths in building 1">
+      <figcaption>
+        <strong>Building 1:</strong> four paths planned and executed on the onboard SLAM point cloud, going
+        up and down two different staircases between two floors.
+      </figcaption>
+    </figure>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <figure class="figure">
+          <img src="./static/images/building2.jpg" alt="Three-floor path in building 2">
+          <figcaption>
+            <strong>Building 2:</strong> tomogram and traversal-risk graph in a stairwell. The robot
+            ascends and descends the planned path (green) across three floors.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column is-7">
+        <figure class="figure">
+          <img src="./static/images/real_tomogram_comparison.jpg" alt="PCT tomogram vs TTRG tomogram vs TTRG graph on real data">
+          <figcaption>
+            On real SLAM data the PCT tomogram (left) is entirely untraversable (purple). Histogram binning
+            gives a much cleaner TTRG tomogram (middle), but the stairs are still noisy, so traversability
+            has to be estimated on the graph (right).
+          </figcaption>
+        </figure>
+
+        <div class="table-container">
+          <table class="table results-table is-fullwidth is-narrow">
+            <thead>
+              <tr>
+                <th rowspan="2" class="has-text-left">Metric</th>
+                <th colspan="4" class="group">Building 1</th>
+                <th colspan="2" class="group">Building 2</th>
+              </tr>
+              <tr><th>Path 1</th><th>Path 2</th><th>Path 3</th><th>Path 4</th><th>Path 5</th><th>Path 6</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="has-text-left">Path length [m]</td>
+                <td>23.89</td><td>40.38</td><td>29.13</td><td>29.32</td><td>31.95</td><td>31.95</td></tr>
+              <tr><td class="has-text-left">Travel time [s]</td>
+                <td>60.36</td><td>106.54</td><td>85.68</td><td>60.79</td><td>59.50</td><td>53.78</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== BIBTEX ============================== -->
+<section class="section section-alt" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">BibTeX</h2>
+    <!-- TODO: update authors, volume, number, pages and DOI once the paper is published -->
+    <div class="bibtex-wrapper">
+      <button class="button is-small copy-bibtex" type="button" title="Copy to clipboard">
+        <span class="icon is-small"><i class="far fa-copy"></i></span><span>Copy</span>
+      </button>
+<pre><code id="bibtex">@article{ttrgplanner2026,
+  title   = {Tomographic Traversal-Risk Graph (TTRG)-Planner: A Robust Multi-Story Global Path Planner},
+  author  = {Author One and Author Two and Author Three},
+  journal = {IEEE Robotics and Automation Letters},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://github.com/ETH-PBL/ttrg-planner" title="Code">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered footer-text">
+          <p>
+            This website is licensed under a
+            <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons
+            Attribution-ShareAlike 4.0 International License</a>.
+            Its layout is inspired by the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+            project page.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

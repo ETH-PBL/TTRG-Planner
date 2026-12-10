@@ -1,0 +1,57 @@
+{
+  "map": "etz_2",
+  "frame": "map (ROS, z up)",
+  "bbox": {
+    "min": [
+      -12.7665,
+      -6.8495,
+      -0.9575
+    ],
+    "max": [
+      4.6328,
+      9.1094,
+      10.0012
+    ]
+  },
+  "cloud": {
+    "file": "cloud.bin",
+    "dtype": "uint16",
+    "shape": [
+      400000,
+      3
+    ],
+    "dequantize": "bbox.min + value / 65535 * (bbox.max - bbox.min)",
+    "voxel": 0.05,
+    "points": 400000,
+    "mobile_points": 150000
+  },
+  "tomogram": {
+    "resolution": 0.1,
+    "center": [
+      -4.066851615905762,
+      1.1398625373840332
+    ],
+    "slice_h0": -0.5,
+    "slice_dh": 0.5,
+    "n_layers": 5,
+    "file": "tomogram.bin",
+    "dtype": "float32",
+    "shape": [
+      8399,
+      5
+    ],
+    "columns": [
+      "x",
+      "y",
+      "z",
+      "layer",
+      "cost"
+    ],
+    "cells": 8399
+  },
+  "graph": {
+    "file": "graph.json",
+    "nodes": 558,
+    "edges": 4532
+  }
+}
