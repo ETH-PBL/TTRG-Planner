@@ -22,7 +22,7 @@ body {
 }
 
 .publication-title {
-  font-size: 4rem !important;
+  font-size: 8rem !important;
   letter-spacing: -0.02em;
   margin-bottom: 0.5rem !important;
 }
@@ -297,7 +297,7 @@ body {
 /* ---------- responsive ---------- */
 @media screen and (max-width: 768px) {
   .publication-title {
-    font-size: 2.6rem !important;
+    font-size: 3.2rem !important;
   }
   .publication-subtitle {
     font-size: 1.25rem !important;
@@ -443,4 +443,17 @@ body {
   margin-top: 0.2rem;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+/* ---------- logo: "TTRG" drawn as graphs + "-Planner" text ---------- */
+.ttrg-logo {
+  display: inline-block;
+  height: 0.78em;          /* a bit above the cap height of the title font */
+  width: auto;
+  vertical-align: -0.03em; /* sit on the text baseline */
+  margin-right: 0.04em;
+}
+.logo-suffix {
+  color: #2b2f36;
+  font-weight: 700;
 }
