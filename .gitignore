@@ -2,3 +2,7 @@
 # TODO: upload it to YouTube and embed it in docs/index.html (see the TODO in the Video section),
 # then delete this file locally.
 docs/static/videos/ttrg_video.mp4
+
+# Raw point clouds: far too large for git (GitHub rejects files over 100 MB).
+# The website only needs the exported cloud.bin.
+*.pcd

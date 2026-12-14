@@ -98,3 +98,25 @@
 /* Labels and switch sit above the divider line */
 .compare .hud { z-index: 2; }
 .hud-divider { z-index: 1; }
+
+/* Layer toggles, bottom right */
+.layer-toggles {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 0.45rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+.layer-toggles .side-note { color: #9aa1ab; }
+.layer-toggles label.unavailable { opacity: 0.45; cursor: not-allowed; }
+.legend-extra { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; }
+#legend-cost { gap: 8px; margin-left: 0; }
+.legend-extra[hidden] { display: none; }
+@media (max-width: 640px) {
+  .layer-toggles { bottom: 64px; }
+  .legend-extra:not(#legend-cost) { display: none; }
+}
+.cost-legend[hidden] { display: none; }

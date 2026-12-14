@@ -19,7 +19,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { COST_STOPS, clamp01, makeRamp, hasWebGL, fetchBuffer, fetchJSON } from './common.js';
+import { COST_STOPS, RISK_STOPS, clamp01, makeRamp, hasWebGL, fetchBuffer, fetchJSON } from './common.js';
 
 // ---------------------------------------------------------------- config
 const params = new URLSearchParams(location.search);
@@ -33,9 +33,6 @@ const CLOUD_LOW = '#4a586d';
 const CLOUD_HIGH = '#a9b6c8';
 const NODE_COLOR = '#2b2f36';
 const EDGE_COLOR = '#5b6370';
-// Edge traversal risk, white to red as in the paper. The low end is a very pale red so it stays
-// visible on the light background; the middle stop keeps typical (mid) risks readable.
-const RISK_STOPS = [[0, '#fbe3df'], [0.5, '#f08a76'], [1, '#b5001f']];
 const EDGE_WIDTH_PX = 1.8;
 const PATH_COLOR = '#16a34a';
 const PATH_HALO_COLOR = '#4ade80';

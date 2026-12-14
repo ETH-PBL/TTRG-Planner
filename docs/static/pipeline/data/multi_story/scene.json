@@ -1,0 +1,58 @@
+{
+  "map": "new_levels",
+  "frame": "map (ROS, z up)",
+  "bbox": {
+    "min": [
+      -12.2722,
+      -5.655,
+      -1.0334
+    ],
+    "max": [
+      12.1309,
+      0.7835,
+      9.0787
+    ]
+  },
+  "cloud": {
+    "file": "cloud_noisy.bin",
+    "dtype": "uint16",
+    "shape": [
+      400000,
+      3
+    ],
+    "dequantize": "bbox.min + value / 65535 * (bbox.max - bbox.min)",
+    "voxel": null,
+    "points": 400000,
+    "mobile_points": 150000,
+    "source": "map_noisy.pcd (10.1M points), uniform random subsample, shuffled"
+  },
+  "tomogram": {
+    "resolution": 0.1,
+    "center": [
+      -0.06182861328125,
+      -2.4355363845825195
+    ],
+    "slice_h0": -0.5,
+    "slice_dh": 0.5,
+    "n_layers": 5,
+    "file": "tomogram_ttrg.bin",
+    "dtype": "float32",
+    "shape": [
+      42416,
+      5
+    ],
+    "columns": [
+      "x",
+      "y",
+      "z",
+      "layer",
+      "cost"
+    ],
+    "cells": 42416
+  },
+  "graph": {
+    "file": "graph.json",
+    "nodes": 2082,
+    "edges": 13301
+  }
+}

@@ -29,7 +29,13 @@
       <span class="method-label left panel">PCT</span>
       <span class="method-label right panel">TTRG (ours)</span>
       <div class="panel map-switch-wrap">
-        <div class="segmented" id="map-switch" role="group" aria-label="Choose the building"></div>
+        <div class="segmented" id="map-switch" role="group" aria-label="Choose the map"></div>
+      </div>
+      <div class="panel layer-toggles" id="layers" role="group" aria-label="Show or hide layers">
+        <label class="check"><input type="checkbox" data-layer="tomogram"> Tomogram</label>
+        <label class="check"><input type="checkbox" data-layer="cloud"> Point cloud</label>
+        <label class="check"><input type="checkbox" data-layer="graph"> Graph <span class="side-note">(TTRG)</span></label>
+        <label class="check"><input type="checkbox" data-layer="path"> Path <span class="side-note">(TTRG)</span></label>
       </div>
     </div>
 
@@ -42,9 +48,13 @@
 
     <div class="hud hud-bottom">
       <div class="panel legend cost-legend">
-        <span class="legend-title">Traversability cost</span>
-        <span class="cost-bar"></span>
-        <span class="cost-ends"><span>free</span><span>impassable</span></span>
+        <span class="legend-extra" id="legend-cost">
+          <span class="legend-title">Traversability cost</span>
+          <span class="cost-bar"></span>
+          <span class="cost-ends"><span>free</span><span>impassable</span></span>
+        </span>
+        <span class="legend-extra" id="legend-risk" hidden><span class="risk-bar"></span>Edge risk</span>
+        <span class="legend-extra" id="legend-path" hidden><i class="line path"></i>Path</span>
       </div>
       <div class="hint">Drag the divider to compare · drag elsewhere to rotate · scroll or pinch to zoom</div>
     </div>

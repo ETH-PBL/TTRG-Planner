@@ -63,3 +63,19 @@ export function parseTomogram(buf, columns = ['x', 'y', 'z', 'layer', 'cost']) {
   for (let o = 0; o < f.length; o += ncol) cells.push(idx.map((i) => f[o + i]));
   return cells;
 }
+
+// Graph edge traversal risk, white to red as in the paper. The low end is a very pale red so it stays
+// visible on the light background; the middle stop keeps typical (mid) risks readable.
+export const RISK_STOPS = [[0, '#fbe3df'], [0.5, '#f08a76'], [1, '#b5001f']];
+
+// cloud.bin (uint16[N x 3], quantized to scene.bbox) -> Float32Array of xyz for the first n points.
+// The points are shuffled, so any prefix is an even subsample.
+export function decodeCloud(buf, bbox, n) {
+  const q = new Uint16Array(buf, 0, n * 3);
+  const out = new Float32Array(n * 3);
+  for (let k = 0; k < 3; k++) {
+    const lo = bbox.min[k], span = bbox.max[k] - bbox.min[k];
+    for (let i = 0; i < n; i++) out[3 * i + k] = lo + (q[3 * i + k] / 65535) * span;
+  }
+  return out;
+}
