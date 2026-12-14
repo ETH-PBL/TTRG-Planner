@@ -6,3 +6,6 @@ docs/static/videos/ttrg_video.mp4
 # Raw point clouds: far too large for git (GitHub rejects files over 100 MB).
 # The website only needs the exported cloud.bin.
 *.pcd
+
+# Map of the teaser footage: only used to rebuild the teaser video (tools/make_teaser.mjs), not by any page.
+docs/static/pipeline/data/etf_b_c/

@@ -1,0 +1,15 @@
+{
+  "_comment": "Robot position on the planned path during the real clip of the teaser. Each keyframe maps a time in the clip (seconds from its start; the footage is at 2x speed) to an arclength along graph.json path_smooth (metres). Positions in between are interpolated linearly. Found by matching footage frames to the path's height profile: 3.0 s turn into the stairwell (path turns left at s=28.2), 4.6 s bottom step (s=29.4), 8.7 s landing reached (s=33.0), 10.3 s landing left (s=35.9), 14.6 s top step (s=39.8).",
+  "map": "etf_b_c",
+  "source_start": 82,
+  "duration": 15,
+  "keyframes": [
+    [0.0, 24.9],
+    [3.0, 28.2],
+    [4.6, 29.4],
+    [8.7, 33.0],
+    [10.3, 35.9],
+    [14.6, 39.8],
+    [15.0, 40.25]
+  ]
+}

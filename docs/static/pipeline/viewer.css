@@ -260,3 +260,10 @@ html, body {
   .chips button .n { margin-right: 0; }
   .hint { display: none; }
 }
+
+/* Teaser recording: only the step caption, larger, for a 1280x720 video */
+#viewer.capture.teaser-capture .hud-top { display: flex; opacity: 1; top: 28px; left: 32px; }
+#viewer.capture.teaser-capture .legend,
+#viewer.capture.teaser-capture #step-num,
+#viewer.capture.teaser-capture .caption .sep { display: none; }
+#viewer.capture.teaser-capture .caption { font-size: 2.1rem; padding: 0.55rem 1.2rem; font-weight: 500; }

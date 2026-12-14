@@ -99,7 +99,9 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <video id="teaser" autoplay muted loop playsinline preload="auto" poster="./static/images/teaser_poster.jpg">
-        <source src="./static/videos/teaser_stairs.mp4" type="video/mp4">
+        <!-- Built by static/pipeline/tools/make_teaser.mjs: 3D pipeline on this run's map, then the footage with
+             the robot's position on the planned path -->
+        <source src="./static/videos/teaser.mp4" type="video/mp4">
       </video>
       <h2 class="subtitle has-text-centered">
         <span class="ttrg-name">TTRG-Planner</span> plans paths across multiple floors directly on

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTRG teaser inset (recording only)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <style>
+    /* Transparent page: the recorder captures the rounded card with its shadow, with alpha */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+    #inset {
+      position: absolute; inset: 14px; overflow: hidden; background: #fff;
+      border: 6px solid #fff; border-radius: 26px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    #inset canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .label {
+      position: absolute; left: 4%; top: 5%;
+      font: 700 6.6vh 'Google Sans', sans-serif; color: #2b2f36;
+      display: flex; align-items: center; gap: 0.5em;
+    }
+    .label i { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%;
+               background: #ff7a00; box-shadow: 0 0 0 0.14em #fff, 0 0 0 0.24em #ff7a00; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="./inset.js"></script>
+</head>
+<body>
+  <!-- Rendered only by tools/make_teaser.mjs: the stair part of the tomogram with the planned path and
+       the robot's position, overlaid on the real footage in the teaser video. -->
+  <div id="inset"><div class="label"><i></i>Robot on the planned path</div></div>
+</body>
+</html>

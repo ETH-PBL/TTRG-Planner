@@ -13,13 +13,14 @@
 //   ?map=<name>   load ./data/<name>/ instead of etz_2
 //   ?capture      deterministic mode for recording poster.jpg / fallback.mp4 (see tools/record.mjs)
 //   ?t=<seconds>  start at this point of the loop;  ?paused  start paused
+//   ?profile=teaser  fast timeline used to record the teaser video
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { COST_STOPS, RISK_STOPS, clamp01, makeRamp, hasWebGL, fetchBuffer, fetchJSON } from './common.js';
+import { COST_STOPS, RISK_STOPS, clamp01, makeRamp, hasWebGL, fetchBuffer, fetchJSON, stairSegment } from './common.js';
 
 // ---------------------------------------------------------------- config
 const params = new URLSearchParams(location.search);
@@ -47,30 +48,64 @@ const TWIN_EDGE_LEN = 0.05; // cross-layer links shorter than this are "twins", 
 const FRAME_SCALE = 0.9; // camera distance relative to a bounding-sphere fit of the graph + path
 
 // One loop of the animation, in seconds. Everything on screen is a pure function of t.
-const T = 27;
-const HOLD_T = 25; // "finished" frame: poster, reduced motion
-const TL = {
-  cloudIn: [0.2, 1.8],
-  slice: [6.3, 12.3],
-  planeIn: [6.0, 6.4],
-  planeOut: [12.3, 12.9],
-  cloudDim: [6.3, 12.3],
-  cloudOut: [13.0, 14.0],
-  startDrop: [13.2, 13.9],
-  goalDrop: [13.7, 14.4],
-  wash: [15.0, 15.8],
-  rings: [15.3, 21.4],
-  edgeDim: [22.0, 22.8],
-  path: [22.2, 24.2],
-  fade: [26.0, 27.0],
+// Profiles: 'default' is the interactive loop; 'teaser' is a fast ~9.5 s version recorded for the
+// teaser video (tools/make_teaser.mjs), without the end fade.
+const PROFILES = {
+  default: {
+    T: 27,
+    HOLD_T: 25, // "finished" frame: poster, reduced motion
+    TL: {
+      cloudIn: [0.2, 1.8],
+      slice: [6.3, 12.3],
+      planeIn: [6.0, 6.4],
+      planeOut: [12.3, 12.9],
+      cloudDim: [6.3, 12.3],
+      cloudOut: [13.0, 14.0],
+      startDrop: [13.2, 13.9],
+      goalDrop: [13.7, 14.4],
+      wash: [15.0, 15.8],
+      rings: [15.3, 21.4],
+      edgeDim: [22.0, 22.8],
+      path: [22.2, 24.2],
+      fade: [26.0, 27.0],
+    },
+    STEPS: [
+      { start: 0, chip: 'Cloud', label: "Raw point cloud: the robot's own LiDAR SLAM scan" },
+      { start: 6, chip: 'Tomogram', label: 'Tomogram: slicing the scan into ground layers' },
+      { start: 13, chip: 'Start & Goal', label: 'Start & goal: from the ground floor to an upper level' },
+      { start: 15, chip: 'Graph', label: 'Traversal-risk graph: growing across layers and up the stairs' },
+      { start: 22, chip: 'Path', label: 'Path: A* finds a safe route to the goal' },
+    ],
+  },
+  teaser: {
+    T: 9.5,
+    HOLD_T: 8.8,
+    TL: {
+      cloudIn: [0.0, 0.5],
+      slice: [2.3, 4.2],
+      planeIn: [2.2, 2.4],
+      planeOut: [4.2, 4.5],
+      cloudDim: [2.3, 4.2],
+      cloudOut: [4.3, 4.8],
+      startDrop: [4.3, 4.7],
+      goalDrop: [4.5, 4.9],
+      wash: [4.8, 5.2],
+      rings: [4.9, 7.2],
+      edgeDim: [7.3, 7.7],
+      path: [7.4, 8.5],
+      fade: [100, 101], // no fade: the teaser cuts to the real footage
+    },
+    STEPS: [
+      { start: 0, chip: 'Cloud', label: 'Point cloud from onboard SLAM' },
+      { start: 2.2, chip: 'Tomogram', label: 'Tomogram: slicing into ground layers' },
+      { start: 4.3, chip: 'Start & Goal', label: 'Start & goal' },
+      { start: 4.9, chip: 'Graph', label: 'Tomographic traversal-risk graph' },
+      { start: 7.3, chip: 'Path', label: 'Planned path' },
+    ],
+  },
 };
-const STEPS = [
-  { start: 0, chip: 'Cloud', label: "Raw point cloud: the robot's own LiDAR SLAM scan" },
-  { start: 6, chip: 'Tomogram', label: 'Tomogram: slicing the scan into ground layers' },
-  { start: 13, chip: 'Start & Goal', label: 'Start & goal: from the ground floor to an upper level' },
-  { start: 15, chip: 'Graph', label: 'Traversal-risk graph: growing across layers and up the stairs' },
-  { start: 22, chip: 'Path', label: 'Path: A* finds a safe route to the goal' },
-];
+const PROFILE = PROFILES[params.get('profile')] ? params.get('profile') : 'default';
+const { T, HOLD_T, TL, STEPS } = PROFILES[PROFILE];
 
 // ---------------------------------------------------------------- helpers
 const lerp = (a, b, x) => a + (b - a) * x;
@@ -109,7 +144,7 @@ const keepScanEl = document.getElementById('keep-scan');
 const reducedMotion = !CAPTURE && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lowEnd = !CAPTURE && (matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700);
 
-const startT = Math.min(Math.max(parseFloat(params.get('t')) || 0, 0), 26.999);
+const startT = Math.min(Math.max(parseFloat(params.get('t')) || 0, 0), T - 0.001);
 const state = {
   t: reducedMotion ? HOLD_T : startT,
   playing: !reducedMotion && !CAPTURE && !params.has('paused'),
@@ -134,6 +169,7 @@ let startPin, goalPin;
 const S = {}; // precomputed per-map data
 
 if (CAPTURE) root.classList.add('capture');
+if (CAPTURE && PROFILE === 'teaser') root.classList.add('teaser-capture'); // shows step captions
 setupUI();
 
 if (!hasWebGL()) {
@@ -376,6 +412,12 @@ function build(meta, cloudBuf, tomoBuf, graph) {
   const pts = graph.path_smooth.map((p) => new THREE.Vector3(p[0], p[1], p[2] - ROBOT_BODY_HEIGHT + PATH_LIFT));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   S.curve = curve;
+  // Stair climb along the path (used by the teaser recorder to zoom in at the end)
+  S.stair = stairSegment(pts.map((p) => [p.x, p.y, p.z]));
+  const stairPts = pts.slice(S.stair.i0, S.stair.i1 + 1);
+  const stairBox = new THREE.Box3().setFromPoints(stairPts);
+  S.stairCenter = stairBox.getCenter(new THREE.Vector3());
+  S.stairRadius = Math.max(1, 0.5 * stairBox.max.distanceTo(stairBox.min));
   S.tubeSegs = Math.max(200, pts.length * 8);
   S.tubeRadial = 10;
   pathTube = new THREE.Mesh(
@@ -477,13 +519,13 @@ function resize() {
   if (!state.playing || !rafId) renderOnce();
 }
 
-function setCamera(az, el, dist) {
+function setCamera(az, el, dist, target = S.target) {
   camera.position.set(
-    S.target.x + dist * Math.cos(el) * Math.cos(az),
-    S.target.y + dist * Math.cos(el) * Math.sin(az),
-    S.target.z + dist * Math.sin(el),
+    target.x + dist * Math.cos(el) * Math.cos(az),
+    target.y + dist * Math.cos(el) * Math.sin(az),
+    target.z + dist * Math.sin(el),
   );
-  controls.target.copy(S.target);
+  controls.target.copy(target);
   controls.update();
 }
 
@@ -687,12 +729,22 @@ function syncUI(force = false) {
 // ---------------------------------------------------------------- capture hook
 // Used by tools/record.mjs: render frame t (seconds) with the camera at azimuth az (degrees).
 if (CAPTURE) {
-  window.__frame = (t, azDeg) => {
+  // cam (optional): { target: [x, y, z], distance, elevation (degrees) } overrides the default framing
+  window.__frame = (t, azDeg, cam = {}) => {
     state.t = t;
     update(t);
-    setCamera(THREE.MathUtils.degToRad(azDeg), S.elevation, S.distance);
+    syncUI(true);
+    const target = cam.target ? new THREE.Vector3(...cam.target) : S.target;
+    const el = cam.elevation !== undefined ? THREE.MathUtils.degToRad(cam.elevation) : S.elevation;
+    setCamera(THREE.MathUtils.degToRad(azDeg), el, cam.distance ?? S.distance, target);
     renderer.render(scene, camera);
     return new Promise((r) => requestAnimationFrame(() => r(true)));
   };
-  window.__info = () => ({ T, HOLD_T, azimuth0: THREE.MathUtils.radToDeg(S.azimuth0) });
+  window.__info = () => ({
+    T, HOLD_T, profile: PROFILE,
+    azimuth0: THREE.MathUtils.radToDeg(S.azimuth0),
+    elevation: THREE.MathUtils.radToDeg(S.elevation),
+    target: S.target.toArray(), distance: S.distance,
+    stairCenter: S.stairCenter.toArray(), stairRadius: S.stairRadius,
+  });
 }

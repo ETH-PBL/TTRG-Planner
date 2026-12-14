@@ -79,3 +79,30 @@ export function decodeCloud(buf, bbox, n) {
   }
   return out;
 }
+
+// Find the stair climb in a path: points are [x, y, z] at terrain height, in order. Returns the
+// arclength along the path (s) for every point, the index/arclength where the climb starts
+// (bottom step) and ends (top step), and the total length. The climb is the rise from the lowest
+// point of the path to its highest point after that.
+export function stairSegment(points) {
+  const n = points.length;
+  const s = new Float64Array(n);
+  for (let i = 1; i < n; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    s[i] = s[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  }
+  const z = points.map((p) => p[2]);
+  let iMin = 0;
+  for (let i = 1; i < n; i++) if (z[i] < z[iMin]) iMin = i;
+  let zHigh = -Infinity;
+  for (let i = iMin; i < n; i++) zHigh = Math.max(zHigh, z[i]);
+  const zLow = z[iMin];
+  let iUp = iMin;
+  while (iUp < n - 1 && z[iUp] <= zLow + 0.1) iUp++;
+  let i0 = iUp;
+  while (i0 > iMin && z[i0 - 1] > zLow + 0.03) i0--;
+  i0 = Math.max(iMin, i0 - 1);
+  let i1 = iUp;
+  while (i1 < n - 1 && z[i1] < zHigh - 0.08) i1++;
+  return { s, i0, i1, s0: s[i0], s1: s[i1], length: s[n - 1], zLow, zHigh };
+}

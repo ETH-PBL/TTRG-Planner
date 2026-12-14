@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TTRG teaser caption (recording only)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer.css">
+  <link rel="icon" href="data:,">
+  <!-- Rendered only by tools/make_teaser.mjs: a caption in exactly the style of the animation's step
+       captions, on a transparent page, overlaid on the real footage. ?text=<caption> -->
+  <style>html, body, #viewer { background: transparent; }</style>
+</head>
+<body>
+  <div id="viewer" class="capture teaser-capture ready">
+    <div class="hud hud-top"><div class="panel caption"><span id="step-label"></span></div></div>
+  </div>
+  <script>
+    document.getElementById('step-label').textContent = new URLSearchParams(location.search).get('text') || '';
+    document.fonts.ready.then(() => { window.__ready = true; });
+  </script>
+</body>
+</html>
