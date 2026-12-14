@@ -740,6 +740,8 @@ if (CAPTURE) {
     renderer.render(scene, camera);
     return new Promise((r) => requestAnimationFrame(() => r(true)));
   };
+  // Point on the planned path (terrain height) at arclength s, in metres along the path
+  window.__pathPoint = (s) => S.curve.getPointAt(Math.min(1, Math.max(0, s / S.stair.length))).toArray();
   window.__info = () => ({
     T, HOLD_T, profile: PROFILE,
     azimuth0: THREE.MathUtils.radToDeg(S.azimuth0),

@@ -8,6 +8,7 @@
 //
 //   node docs/static/pipeline/tools/make_teaser.mjs --source ~/Downloads/TTRG_video_small.mp4
 //   options: --sync tools/teaser_sync.json  --inset-az 60 --inset-el 45 --inset-zoom 1.1
+//            --chase-az-offset 0 --chase-el 18 --chase-dist 6 (camera at the end of the zoom)
 //            --out docs/static/videos/teaser.mp4  --poster docs/static/images/teaser_poster.jpg
 //            --header "Robot Deployment" (caption over the footage)  --keep (keep the frame folders)  --crf 29
 
@@ -32,13 +33,20 @@ const W = 1280, H = 720;
 const INSET_W = 384, INSET_H = 240, INSET_MARGIN = 18; // inset: 30 % of the width, bottom right
 const XFADE = 0.35; // crossfade from the animation into the footage (s)
 const ANIM_ROT = 8; // camera turn during the animation, degrees per second
-const ZOOM_IN = 1.3; // final seconds of the animation: camera moves in on the stairs
+const ZOOM_IN = 2.0; // final seconds of the animation: camera swings down behind the robot
 const INSET_AZ = +(args['inset-az'] ?? 60), INSET_EL = +(args['inset-el'] ?? 45);
 const INSET_ZOOM = +(args['inset-zoom'] ?? 1.1);
+// End of the zoom: a chase view like the footage's first frame. The camera sits behind and above the
+// robot's position at the start of the clip, looking along the path (heading measured over CHASE_AHEAD m).
+const CHASE_AHEAD = 4; // metres along the path to look at
+const CHASE_AZ_OFFSET = +(args['chase-az-offset'] ?? 0); // degrees added to the behind-the-robot azimuth
+const CHASE_EL = +(args['chase-el'] ?? 18); // degrees; lower goes under the upper floor
+const CHASE_DIST = +(args['chase-dist'] ?? 6); // metres from the look-at point
 const HEADER = args.header ?? 'Robot Deployment'; // caption over the footage, same style as the animation's
 
 const smooth = (x) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 const lerp = (a, b, x) => a + (b - a) * x;
+const wrap180 = (d) => ((d + 540) % 360) - 180;
 // Robot arclength along the path at clip time t (piecewise linear through the keyframes)
 function arclengthAt(t) {
   const k = sync.keyframes;
@@ -63,18 +71,28 @@ try {
   const info = await b.evaluate('window.__info()');
   animT = info.T;
   const nAnim = Math.round(animT * FPS);
-  // End the turn at the inset's viewing direction, so the zoom-in hands over to the inset view.
+  // Build-up: a slow turn ending (if it went on) at the inset's angle, which shows the tomogram and
+  // graph growing well. Then the zoom swings to the chase view, the shortest way round.
   const az0 = INSET_AZ - animT * ANIM_ROT;
-  const stairDist = info.stairRadius * 3.2;
+  const zoomStart = animT - ZOOM_IN;
+  const sClip = sync.keyframes[0][1];
+  const p0 = await b.evaluate(`window.__pathPoint(${sClip})`);
+  const p1 = await b.evaluate(`window.__pathPoint(${sClip + CHASE_AHEAD})`);
+  const heading = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI;
+  const chase = { az: heading - 180 + CHASE_AZ_OFFSET, target: [p1[0], p1[1], p1[2] + 0.4] };
+  const azZoom = az0 + zoomStart * ANIM_ROT;
+  const azSwing = wrap180(chase.az - azZoom);
+  console.log(`chase view: azimuth ${chase.az.toFixed(1)} deg, elevation ${CHASE_EL} deg`);
   for (let i = 0; i < nAnim; i++) {
     const t = i / FPS;
-    const z = smooth((t - (animT - ZOOM_IN)) / ZOOM_IN);
+    const z = smooth((t - zoomStart) / ZOOM_IN);
     const cam = {
-      target: info.target.map((v, k) => lerp(v, info.stairCenter[k], z)),
-      distance: lerp(info.distance * 0.78, stairDist, z),
-      elevation: lerp(info.elevation, INSET_EL, z),
+      target: info.target.map((v, k) => lerp(v, chase.target[k], z)),
+      distance: lerp(info.distance * 0.78, CHASE_DIST, z),
+      elevation: lerp(info.elevation, CHASE_EL, z),
     };
-    await b.evaluate(`window.__frame(${t}, ${az0 + t * ANIM_ROT}, ${JSON.stringify(cam)})`);
+    const az = t < zoomStart ? az0 + t * ANIM_ROT : azZoom + azSwing * z;
+    await b.evaluate(`window.__frame(${t}, ${az}, ${JSON.stringify(cam)})`);
     await b.shot(path.join(animDir, `${String(i).padStart(5, '0')}.jpg`), 'jpeg', 94);
     if (i % 30 === 0) process.stdout.write(`\ranimation ${i}/${nAnim}`);
     if (Math.abs(t - info.HOLD_T) < 0.5 / FPS) await b.shot(POSTER, 'jpeg', 88);
