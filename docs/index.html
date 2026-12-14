@@ -19,10 +19,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
+  <!-- ?v=… makes browsers fetch the new file after an update; bump it when index.css / index.js change -->
+  <link rel="stylesheet" href="./static/css/index.css?v=2026-12-14">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 
-  <script defer src="./static/js/index.js"></script>
+  <script defer src="./static/js/index.js?v=2026-12-14"></script>
 </head>
 <body>
 
@@ -57,7 +58,7 @@
           <div class="publication-note"><sup>*</sup>Equal contribution</div>
 
           <div class="publication-venue">
-            IEEE Robotics and Automation Letters (RA-L), 2026
+            Accepted for publication in IEEE Robotics and Automation Letters (RA-L), 2026
           </div>
 
           <div class="publication-links">
@@ -104,29 +105,9 @@
         <source src="./static/videos/teaser.mp4" type="video/mp4">
       </video>
       <h2 class="subtitle has-text-centered">
-        <span class="ttrg-name">TTRG-Planner</span> plans paths across multiple floors directly on
+        TTRG-Planner plans paths across multiple floors directly on
         noisy point clouds from the robot's <em>onboard</em> SLAM, with no manual map cleanup.
       </h2>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== HIGHLIGHTS ============================== -->
-<section class="section highlights-section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered highlights">
-      <div class="column">
-        <p class="highlight-number">&ge;&thinsp;97%</p>
-        <p class="highlight-label">success on noise-free maps,<br>matching the best baseline</p>
-      </div>
-      <div class="column">
-        <p class="highlight-number">&gt;&thinsp;70%</p>
-        <p class="highlight-label">success on noisy multi-story maps<br>where PCT drops to 0%</p>
-      </div>
-      <div class="column">
-        <p class="highlight-number">3 floors</p>
-        <p class="highlight-label">planned and executed on real<br>onboard SLAM point clouds</p>
-      </div>
     </div>
   </div>
 </section>
@@ -195,69 +176,20 @@
 
         <div class="content has-text-justified">
           <p>
-            2.5D elevation maps are well suited for estimating traversability for legged robots, but
-            cannot represent overhangs or multiple floors. Point cloud <em>tomograms</em> bridge this
-            gap by slicing a point cloud into a stack of elevation maps. However, existing
-            tomogram-based planners are fragile on real point clouds: a single noisy point can make a
-            whole region untraversable. TTRG-Planner keeps the multi-level structure of tomograms and
-            moves traversability estimation onto a sparse, sampling-based <em>traversal-risk graph</em>
-            that is robust to noise.
+            TTRG-Planner plans directly on the point cloud built by the robot's onboard SLAM. The point
+            cloud is sliced into a tomogram, a stack of ground layers. A traversal-risk graph is then
+            sampled on top of the tomogram, across its layers and up the stairs, and A* searches it for
+            a safe path to the goal.
           </p>
         </div>
 
-        <figure class="figure">
-          <img src="./static/images/pipeline.png" alt="TTRG planning pipeline" class="figure-narrow">
-          <figcaption>
-            The TTRG pipeline: a raw point cloud is sliced into a tomogram, a traversal-risk graph is
-            built across its layers, and A* finds the path. The tomogram and graph persist, so
-            replanning to new goals is fast.
-          </figcaption>
-        </figure>
-
-        <div class="columns method-steps">
-          <div class="column">
-            <div class="method-card">
-              <p class="method-step">1</p>
-              <h3 class="title is-5">Robust tomogram</h3>
-              <p>
-                The point cloud is sliced into elevation layers. Instead of taking the topmost point in
-                each cell, a <strong>histogram-binning</strong> ground-height estimator picks the highest
-                bin that is dense enough, which rejects outliers.
-              </p>
-            </div>
-          </div>
-          <div class="column">
-            <div class="method-card">
-              <p class="method-step">2</p>
-              <h3 class="title is-5">Multi-layer traversal-risk graph</h3>
-              <p>
-                Nodes are sampled across adjacent layers to connect floors. Edges are checked for step
-                height and a <strong>maximum slope</strong>. They are weighted by terrain risk plus a new
-                <strong>obstacle clearance cost</strong> that keeps paths away from walls and edges.
-              </p>
-            </div>
-          </div>
-          <div class="column">
-            <div class="method-card">
-              <p class="method-step">3</p>
-              <h3 class="title is-5">Risk-aware A*</h3>
-              <p>
-                A* searches the graph with a cost that trades off traversal risk against path length,
-                guided by a 3D Euclidean heuristic. The resulting waypoints are tracked by the robot's
-                local controller.
-              </p>
-            </div>
-          </div>
-        </div>
+        <p class="pipeline-intro">
+          The window below shows each stage on a point cloud the robot recorded in the stairwell of
+          building 2: the raw scan, the tomogram, start and goal, the graph and the planned path.
+        </p>
 
         <!-- Interactive 3D pipeline (self-contained viewer in static/pipeline/) -->
         <div class="pipeline-3d" id="pipeline-3d">
-          <h3 class="title is-4 has-text-centered">The pipeline on a real scan</h3>
-          <p class="pipeline-intro">
-            The full pipeline on a point cloud the robot recorded itself in the stairwell of building 2.
-            The scan is sliced into a tomogram, the traversal-risk graph grows from the start up the
-            stairs, and A* finds the path to the goal two floors up.
-          </p>
           <div class="pipeline-embed">
             <iframe src="./static/pipeline/index.html" title="Interactive 3D animation of the TTRG pipeline"
                     loading="lazy" allow="fullscreen"></iframe>
@@ -385,11 +317,10 @@
     <h2 class="title is-3 has-text-centered">Robustness to Point Cloud Noise</h2>
     <div class="content has-text-justified">
       <p>
-        Real point clouds built onboard a robot are noisy. We repeat the benchmark with zero-mean
-        Gaussian noise (<i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm) and random outliers
-        (<i>&rho;</i>&nbsp;=&nbsp;1%). PCT's per-cell traversability breaks down in narrow areas such as
-        staircases, where a few noisy points split the walkable area into disconnected pieces. TTRG's
-        graph stays connected and still finds a safe path.
+        Real point clouds built onboard a robot are noisy. The interactive window below shows examples of 2 real point clouds and a simulated multi-story map with artificial noise.
+        For each of them you can see that the tomogram built by PCT is heavily affected by the noise, such that the estimated traversable area is fragmented, preventing the planner from finding a safe path.
+        In contrast, TTRG's tomogram is already much cleaner, but you may notice that even this tomogram has crucial areas marked as untraversable, such as the stairs, again preventing the planner from finding a safe path.
+        This is why TTRG builds a traversal-risk graph on top of the tomogram, a represtation that is more robust to the kind of noise found in real-world point clouds.
       </p>
     </div>
 
@@ -412,57 +343,35 @@
       </figcaption>
     </figure>
 
-    <figure class="figure">
-      <img src="./static/images/noisy_tomogram.jpg" alt="PCT vs TTRG on a noisy point cloud">
-      <figcaption>
-        On a point cloud with <i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm Gaussian noise, the PCT tomogram (left)
-        breaks into islands of untraversable terrain on the stairs. On the same cloud, TTRG (right)
-        plans a safe path (green).
-      </figcaption>
-    </figure>
-
-    <div class="columns is-vcentered">
-      <div class="column is-7">
-        <div class="table-container">
-          <table class="table results-table is-fullwidth is-narrow">
-            <thead>
-              <tr>
-                <th rowspan="2" class="has-text-left">Method</th>
-                <th colspan="3" class="group">Rough Terrain</th>
-                <th colspan="3" class="group">Multi-Story</th>
-              </tr>
-              <tr>
-                <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
-                <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="has-text-left">PCT</td>
-                <td>47</td><td>85</td><td>56</td><td>0</td><td>34</td><td>0</td></tr>
-              <tr class="divider"><td class="has-text-left">TTRG w/o <i>hb</i></td>
-                <td><b>99</b></td><td><u>98</u></td><td><u>96</u></td><td><u>18</u></td><td><b>84</b></td><td><u>1</u></td></tr>
-              <tr class="ours"><td class="has-text-left">TTRG (ours)</td>
-                <td><u>98</u></td><td><b>99</b></td><td><b>100</b></td><td><b>93</b></td><td><u>83</u></td><td><b>83</b></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">
-          Success rate [%] under sensor noise, mean over 100 seeds. <i>&rho;</i>&nbsp;=&nbsp;1% spurious
-          outlier points, <i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm Gaussian noise per point. Without histogram
-          binning (<i>hb</i>), outliers break up the steep ramp, so the slope constraint no longer rejects
-          it.
-        </p>
-      </div>
-      <div class="column is-5">
-        <figure class="figure">
-          <img src="./static/images/noise_sweep.png" alt="Success rate vs. point cloud noise">
-          <figcaption>
-            Noise sweep on the multi-story map: PCT falls to 0% at <i>&sigma;</i>&nbsp;=&nbsp;5&nbsp;cm,
-            while TTRG stays above 70%.
-          </figcaption>
-        </figure>
-      </div>
+    <div class="table-container">
+      <table class="table results-table is-fullwidth is-narrow">
+        <thead>
+          <tr>
+            <th rowspan="2" class="has-text-left">Method</th>
+            <th colspan="3" class="group">Rough Terrain</th>
+            <th colspan="3" class="group">Multi-Story</th>
+          </tr>
+          <tr>
+            <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
+            <th><i>&rho;</i></th><th><i>&sigma;</i></th><th><i>&rho;</i>+<i>&sigma;</i></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="has-text-left">PCT</td>
+            <td>47</td><td>85</td><td>56</td><td>0</td><td>34</td><td>0</td></tr>
+          <tr class="divider"><td class="has-text-left">TTRG w/o <i>hb</i></td>
+            <td><b>99</b></td><td><u>98</u></td><td><u>96</u></td><td><u>18</u></td><td><b>84</b></td><td><u>1</u></td></tr>
+          <tr class="ours"><td class="has-text-left">TTRG (ours)</td>
+            <td><u>98</u></td><td><b>99</b></td><td><b>100</b></td><td><b>93</b></td><td><u>83</u></td><td><b>83</b></td></tr>
+        </tbody>
+      </table>
     </div>
+    <p class="table-caption">
+      Success rate [%] under sensor noise, mean over 100 seeds. <i>&rho;</i>&nbsp;=&nbsp;1% spurious
+      outlier points, <i>&sigma;</i>&nbsp;=&nbsp;3&nbsp;cm Gaussian noise per point. Without histogram
+      binning (<i>hb</i>), outliers break up the steep ramp, so the slope constraint no longer rejects
+      it.
+    </p>
   </div>
 </section>
 
@@ -498,15 +407,6 @@
         </figure>
       </div>
       <div class="column is-7">
-        <figure class="figure">
-          <img src="./static/images/real_tomogram_comparison.jpg" alt="PCT tomogram vs TTRG tomogram vs TTRG graph on real data">
-          <figcaption>
-            On real SLAM data the PCT tomogram (left) is entirely untraversable (purple). Histogram binning
-            gives a much cleaner TTRG tomogram (middle), but the stairs are still noisy, so traversability
-            has to be estimated on the graph (right).
-          </figcaption>
-        </figure>
-
         <div class="table-container">
           <table class="table results-table is-fullwidth is-narrow">
             <thead>
