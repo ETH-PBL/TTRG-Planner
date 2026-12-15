@@ -1,0 +1,57 @@
+{
+  "map": "etf_A_B_loop_walking_v1",
+  "frame": "map (ROS, z up)",
+  "bbox": {
+    "min": [
+      -21.8746,
+      -9.5525,
+      -6.0136
+    ],
+    "max": [
+      23.1752,
+      17.0802,
+      6.3558
+    ]
+  },
+  "cloud": {
+    "file": "cloud.bin",
+    "dtype": "uint16",
+    "shape": [
+      400000,
+      3
+    ],
+    "dequantize": "bbox.min + value / 65535 * (bbox.max - bbox.min)",
+    "voxel": 0.05,
+    "points": 400000,
+    "mobile_points": 150000
+  },
+  "tomogram": {
+    "resolution": 0.1,
+    "center": [
+      -0.16576004028320312,
+      3.1983442306518555
+    ],
+    "slice_h0": -0.5,
+    "slice_dh": 0.5,
+    "n_layers": 4,
+    "file": "tomogram_ttrg.bin",
+    "dtype": "float32",
+    "shape": [
+      31095,
+      5
+    ],
+    "columns": [
+      "x",
+      "y",
+      "z",
+      "layer",
+      "cost"
+    ],
+    "cells": 31095
+  },
+  "graph": {
+    "file": "graph.json",
+    "nodes": 2231,
+    "edges": 19100
+  }
+}

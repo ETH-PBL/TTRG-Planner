@@ -23,9 +23,10 @@ import {
 // Maps offered in the switch at the top. To add one, export its tomograms into ./data/<key>/.
 // To add the point cloud, graph and path for a map, also export scene.json, cloud.bin and graph.json
 // there (export_web_assets.py) and set its meta to 'scene.json'.
-// camera: optional initial view in degrees, { azimuth, elevation }.
+// camera: optional initial view, { azimuth, elevation } in degrees and zoom (> 1 = closer).
 const MAPS = [
-  { key: 'etf_A_B_crop', label: 'Building 1', meta: 'compare.json' },
+  // long building: seen from its long side, a bit closer
+  { key: 'etf_a_b', label: 'Building 1', meta: 'scene.json', camera: { azimuth: -90, elevation: 45, zoom: 1.4 } },
   { key: 'etz_2', label: 'Building 2', meta: 'scene.json' },
   // seen from the side so the stacked floors are visible
   { key: 'multi_story', label: 'Multi-story (sim.)', meta: 'scene.json', camera: { azimuth: -75, elevation: 22 } },
@@ -162,6 +163,7 @@ function loadMap(key) {
       const view = { ...S0, ...MAPS.find((m) => m.key === key)?.camera };
       map.azimuth = THREE.MathUtils.degToRad(view.azimuth);
       map.elevation = THREE.MathUtils.degToRad(view.elevation);
+      map.zoom = view.zoom ?? 1;
       if (hasExtras) addOverlays(map, meta, cloudBuf, graph);
       return map;
     })();
@@ -336,7 +338,7 @@ function fitCamera(az) {
   if (!current) return;
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  current.distance = (FRAME_SCALE * current.radius) / Math.sin(Math.min(vfov, hfov) / 2);
+  current.distance = (FRAME_SCALE * current.radius) / Math.sin(Math.min(vfov, hfov) / 2) / current.zoom;
   controls.minDistance = current.distance * 0.3;
   controls.maxDistance = current.distance * 1.8;
   setCamera(az);

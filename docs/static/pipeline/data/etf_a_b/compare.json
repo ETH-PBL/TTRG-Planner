@@ -1,9 +1,9 @@
 {
-  "map": "etf_A_B_crop",
+  "map": "etf_A_B_loop_walking_v1",
   "resolution": 0.1,
   "slice_h0": -0.5,
   "slice_dh": 0.5,
-  "n_layers": 2,
+  "n_layers": 4,
   "columns": [
     "x",
     "y",
@@ -19,33 +19,38 @@
   "traversable_threshold": 1.0,
   "ttrg": {
     "file": "tomogram_ttrg.bin",
-    "cells": 7131,
+    "cells": 31095,
     "min_points": 25,
-    "lambda": 0.1,
+    "lambda": 0.2,
     "lambda_is": "map.histogram_ratio",
-    "n_layers": 2
+    "n_layers": 4
   },
   "pct": {
     "file": "tomogram_pct.bin",
-    "cells": 16162,
+    "cells": 94880,
     "min_points": -1,
-    "n_layers": 4
+    "n_layers": 7
   },
   "stats": {
     "ttrg": {
-      "traversable_share": 0.398,
+      "traversable_share": 0.4776,
       "cells_per_layer": [
-        4264,
-        2867
+        6111,
+        8634,
+        16350,
+        0
       ]
     },
     "pct": {
-      "traversable_share": 0.0618,
+      "traversable_share": 0.0898,
       "cells_per_layer": [
-        5468,
-        3487,
-        4952,
-        2255
+        16411,
+        8918,
+        8561,
+        8358,
+        24662,
+        16693,
+        11277
       ]
     }
   }
