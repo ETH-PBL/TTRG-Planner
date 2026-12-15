@@ -141,19 +141,13 @@
     <div class="columns is-centered has-text-centered" id="video">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Video</h2>
-        <!--
-          TODO: re-add the video from YouTube. static/videos/ttrg_video.mp4 is gitignored (too large for
-          git history), so on the published site this player has no video. Upload it to YouTube and
-          replace the <video> below with this embed (VIDEO_ID = the YouTube ID). Then delete the local
-          mp4 and the entry in .gitignore:
-          <div class="publication-video">
-            <iframe src="https://www.youtube.com/embed/VIDEO_ID?rel=0" frameborder="0"
-                    allow="autoplay; encrypted-media" allowfullscreen></iframe>
-          </div>
-        -->
-        <video class="paper-video" controls preload="metadata" poster="./static/images/video_poster.jpg">
-          <source src="./static/videos/ttrg_video.mp4" type="video/mp4">
-        </video>
+        <!-- Paper video on YouTube: https://www.youtube.com/watch?v=5x_hii6cz0k -->
+        <div class="publication-video">
+          <iframe src="https://www.youtube-nocookie.com/embed/5x_hii6cz0k?rel=0"
+                  title="TTRG-Planner: A Robust Multi-Story Global Path Planner"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
       </div>
     </div>
   </div>
